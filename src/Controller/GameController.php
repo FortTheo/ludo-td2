@@ -1,5 +1,5 @@
 <?php
-
+throw new \RuntimeException('Test panne volontaire');
 namespace App\Controller;
 
 use App\Entity\Game;
