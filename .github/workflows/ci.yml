@@ -191,3 +191,14 @@ jobs:
             -e DATABASE_URL="mysql://root:root@127.0.0.1:3306/ludo_prod?serverVersion=8.4.0&charset=utf8mb4" \
             ${{ env.IMAGE_NAME }}:${{ github.sha }} \
             sh -c "php bin/console doctrine:database:create --if-not-exists && php bin/console doctrine:migrations:migrate --no-interaction"
+      
+      - name: Test de fumée (démarrage et vérification HTTP)
+        run: |
+          docker run -d --name ludo-smoke --network host \
+            -e APP_SECRET=secret_ci_test \
+            -e DATABASE_URL="mysql://root:root@127.0.0.1:3306/ludo_prod?serverVersion=8.4.0&charset=utf8mb4" \
+            ${{ env.IMAGE_NAME }}:${{ github.sha }}
+
+          curl --fail --retry 10 --retry-delay 2 --retry-connrefused http://127.0.0.1:8080/
+
+          docker stop ludo-smoke
