@@ -183,3 +183,11 @@ jobs:
           load: true
           push: false
           tags: ${{ env.IMAGE_NAME }}:${{ github.sha }}
+      
+      - name: Initialiser la base de données dans le conteneur
+        run: |
+          docker run --rm --network host \
+            -e APP_SECRET=secret_ci_test \
+            -e DATABASE_URL="mysql://root:root@127.0.0.1:3306/ludo_prod?serverVersion=8.4.0&charset=utf8mb4" \
+            ${{ env.IMAGE_NAME }}:${{ github.sha }} \
+            sh -c "php bin/console doctrine:database:create --if-not-exists && php bin/console doctrine:migrations:migrate --no-interaction"
